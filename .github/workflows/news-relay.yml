@@ -28,4 +28,3 @@ jobs:
           TIQVERA_CONTACT_EMAIL: ${{ secrets.TIQVERA_CONTACT_EMAIL }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           NASS_API_KEY: ${{ secrets.NASS_API_KEY }}
-          OPENDART_KEY: ${{ secrets.OPENDART_KEY }}

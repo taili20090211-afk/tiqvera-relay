@@ -1,0 +1,20 @@
+# Started by the TIQVERA Worker (11:20 / 12:50 ET on US trading days).
+name: treasury-relay
+on:
+  workflow_dispatch:
+    inputs:
+      force_minutes: { description: 'Run now for N minutes (test)', required: false }
+concurrency: { group: treasury-relay, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: node loader.mjs treasury
+        env:
+          TIQVERA_RELAY_URL: ${{ secrets.TIQVERA_RELAY_URL }}
+          TIQVERA_RELAY_SIGNING_KEY: ${{ secrets.TIQVERA_RELAY_SIGNING_KEY }}
+          TIQVERA_CONTACT_EMAIL: ${{ secrets.TIQVERA_CONTACT_EMAIL }}
+          FORCE_RUN: ${{ inputs.force_minutes }}

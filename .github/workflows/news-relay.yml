@@ -1,0 +1,31 @@
+# Started by the TIQVERA Worker (workflow_dispatch). Runs the signed relay code fetched by loader.mjs.
+name: news-relay
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'feeds, bls, claims, eia or auction', default: 'feeds' }
+      force: { description: 'bls: run now without a release', default: '' }
+      force_wasde: { description: 'feeds: daily items now', default: '' }
+concurrency: { group: 'news-relay-${{ inputs.mode }}', cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.mode == 'claims'
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - run: node loader.mjs news
+        env:
+          MODE: ${{ inputs.mode || 'feeds' }}
+          FORCE_RUN: ${{ inputs.force }}
+          CLAIMS_DRY: ${{ inputs.force == 'dry' && '1' || '' }}
+          EIA_DRY: ${{ inputs.force == 'dry' && '1' || '' }}
+          FORCE_WASDE: ${{ inputs.force_wasde }}
+          TIQVERA_RELAY_URL: ${{ secrets.TIQVERA_RELAY_URL }}
+          TIQVERA_RELAY_SIGNING_KEY: ${{ secrets.TIQVERA_RELAY_SIGNING_KEY }}
+          TIQVERA_CONTACT_EMAIL: ${{ secrets.TIQVERA_CONTACT_EMAIL }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          NASS_API_KEY: ${{ secrets.NASS_API_KEY }}
+          OPENDART_KEY: ${{ secrets.OPENDART_KEY }}

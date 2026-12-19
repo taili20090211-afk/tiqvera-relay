@@ -6,7 +6,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 const name=process.argv[2],url=process.env.TIQVERA_RELAY_URL,key=process.env.TIQVERA_RELAY_SIGNING_KEY;
-if(!['news','treasury'].includes(name)||!url||!key){console.log('relay not configured');process.exit(1)}
+if(!['news','treasury','ipo'].includes(name)||!url||!key){console.log('relay not configured');process.exit(1)}
 const body=JSON.stringify({name}),ts=String(Date.now());
 const r=await fetch(new URL(url).origin+'/api/desk/relay-code',{method:'POST',headers:{'content-type':'application/json','x-tiqvera-timestamp':ts,'x-tiqvera-signature':createHmac('sha256',key).update(`${ts}.${body}`).digest('hex')},body,signal:AbortSignal.timeout(30000)});
 if(!r.ok){console.log('code fetch',r.status);process.exit(1)}
